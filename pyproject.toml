@@ -1,0 +1,12 @@
+[project]
+name = "market-sentiment-prediction"
+version = "0.1.0"
+description = "Next-day stock direction from Twitter sentiment + price features, with leakage-safe evaluation and a cost-aware backtest"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120

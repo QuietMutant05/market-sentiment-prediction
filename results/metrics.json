@@ -1,0 +1,250 @@
+{
+  "data": {
+    "stocks": 87,
+    "rows": 43442,
+    "labeled_rows": 26621,
+    "tweets_raw": 119844,
+    "tweets_after_filtering": 84848,
+    "split_sizes_labeled": {
+      "train": 20346,
+      "val": 2555,
+      "test": 3720
+    },
+    "share_of_rows_with_tweets": 0.4355922839648267
+  },
+  "label_definition": "up if next-day return >= +0.55%, down if <= -0.5%, otherwise excluded (StockNet protocol)",
+  "market_level_features": false,
+  "selected_on_validation_auc": "lgbm_price_plus_tweets",
+  "results": {
+    "majority_class": {
+      "val": {
+        "n": 2555,
+        "accuracy": 0.4457925636007828,
+        "mcc": 0.0,
+        "auc": 0.5,
+        "p_value_vs_coinflip": 0.9999999815520735,
+        "accuracy_95ci": [
+          0.33046282070038396,
+          0.5679818925092017
+        ]
+      },
+      "test": {
+        "n": 3720,
+        "accuracy": 0.5129032258064516,
+        "mcc": 0.0,
+        "auc": 0.5,
+        "p_value_vs_coinflip": 0.059659765638937726,
+        "accuracy_95ci": [
+          0.4268201373984457,
+          0.6067569815395883
+        ]
+      },
+      "test_all_days_accuracy": 0.5066451149425287
+    },
+    "previous_day_direction": {
+      "val": {
+        "n": 2555,
+        "accuracy": 0.5072407045009785,
+        "mcc": 0.00044258933617570854,
+        "auc": 0.500220730842299,
+        "p_value_vs_coinflip": 0.2381714375131433,
+        "accuracy_95ci": [
+          0.41729866255107734,
+          0.5961557652585016
+        ]
+      },
+      "test": {
+        "n": 3720,
+        "accuracy": 0.5094086021505376,
+        "mcc": 0.01814969856979414,
+        "auc": 0.5090747219792578,
+        "p_value_vs_coinflip": 0.1289630229979209,
+        "accuracy_95ci": [
+          0.45527914440628137,
+          0.5681023791851392
+        ]
+      },
+      "test_all_days_accuracy": 0.5023347701149425
+    },
+    "logreg_price": {
+      "val": {
+        "n": 2555,
+        "accuracy": 0.449706457925636,
+        "mcc": -0.05212325817758754,
+        "auc": 0.5166558781367341,
+        "p_value_vs_coinflip": 0.9999998375042375,
+        "accuracy_95ci": [
+          0.35336955309640605,
+          0.5505838169710465
+        ]
+      },
+      "test": {
+        "n": 3720,
+        "accuracy": 0.4935483870967742,
+        "mcc": -0.01761141947211378,
+        "auc": 0.4962502487493116,
+        "p_value_vs_coinflip": 0.7891225097043573,
+        "accuracy_95ci": [
+          0.42491132325168796,
+          0.5628299071868573
+        ]
+      },
+      "test_all_days_accuracy": 0.49712643678160917
+    },
+    "text_tfidf_logreg": {
+      "val": {
+        "n": 2555,
+        "accuracy": 0.4547945205479452,
+        "mcc": -0.021780078011532852,
+        "auc": 0.49649434780236407,
+        "p_value_vs_coinflip": 0.9999978133080564,
+        "accuracy_95ci": [
+          0.3711889515348731,
+          0.5378473028684241
+        ]
+      },
+      "test": {
+        "n": 3720,
+        "accuracy": 0.4986559139784946,
+        "mcc": -0.03272676902172125,
+        "auc": 0.5160848246722294,
+        "p_value_vs_coinflip": 0.571560388939378,
+        "accuracy_95ci": [
+          0.4315446725784166,
+          0.5682575397840036
+        ]
+      },
+      "test_all_days_accuracy": 0.5010775862068966
+    },
+    "lgbm_price_only": {
+      "val": {
+        "n": 2555,
+        "accuracy": 0.49275929549902153,
+        "mcc": 0.07186130808798488,
+        "auc": 0.582638279192274,
+        "p_value_vs_coinflip": 0.7739037380129796,
+        "accuracy_95ci": [
+          0.39457137067928166,
+          0.5874045846922262
+        ]
+      },
+      "test": {
+        "n": 3720,
+        "accuracy": 0.5204301075268817,
+        "mcc": 0.032562320142282865,
+        "auc": 0.5262565021913079,
+        "p_value_vs_coinflip": 0.006642673560055188,
+        "accuracy_95ci": [
+          0.4597735182884742,
+          0.5832303850679504
+        ]
+      },
+      "test_all_days_accuracy": 0.5154454022988506
+    },
+    "lgbm_tweets_only": {
+      "val": {
+        "n": 2555,
+        "accuracy": 0.48414872798434444,
+        "mcc": 0.01806697014579437,
+        "auc": 0.5120270407682426,
+        "p_value_vs_coinflip": 0.9476345713284535,
+        "accuracy_95ci": [
+          0.42364607307249713,
+          0.5462025399319193
+        ]
+      },
+      "test": {
+        "n": 3720,
+        "accuracy": 0.5266129032258065,
+        "mcc": 0.046994132502692076,
+        "auc": 0.5370911255501409,
+        "p_value_vs_coinflip": 0.000617598496827356,
+        "accuracy_95ci": [
+          0.4862640058594733,
+          0.5704043570800611
+        ]
+      },
+      "test_all_days_accuracy": 0.5181393678160919
+    },
+    "lgbm_price_plus_tweets": {
+      "val": {
+        "n": 2555,
+        "accuracy": 0.5174168297455969,
+        "mcc": 0.10098164939333899,
+        "auc": 0.5848880597014926,
+        "p_value_vs_coinflip": 0.04083573865745723,
+        "accuracy_95ci": [
+          0.4257334010694266,
+          0.5991521626825717
+        ]
+      },
+      "test": {
+        "n": 3720,
+        "accuracy": 0.5284946236559139,
+        "mcc": 0.05217838067170506,
+        "auc": 0.5379539385693327,
+        "p_value_vs_coinflip": 0.0002697546232201687,
+        "accuracy_95ci": [
+          0.4778808610054704,
+          0.5784036142135274
+        ]
+      },
+      "test_all_days_accuracy": 0.522808908045977
+    },
+    "gru_price_plus_tweets": {
+      "val": {
+        "n": 2555,
+        "accuracy": 0.5037181996086105,
+        "mcc": 0.0674569902075461,
+        "auc": 0.5790929450454606,
+        "p_value_vs_coinflip": 0.3608850790889282,
+        "accuracy_95ci": [
+          0.41608582019783924,
+          0.5883180554218027
+        ]
+      },
+      "test": {
+        "n": 3720,
+        "accuracy": 0.5432795698924732,
+        "mcc": 0.08408265514095425,
+        "auc": 0.5523222483698242,
+        "p_value_vs_coinflip": 6.965396081499848e-08,
+        "accuracy_95ci": [
+          0.4992183383991895,
+          0.5918333411953394
+        ]
+      },
+      "test_all_days_accuracy": 0.5289152298850575
+    }
+  },
+  "backtest_test_period": {
+    "lgbm_price_only": {
+      "days": 64,
+      "net_total_return": -0.0762103433365875,
+      "gross_total_return": 0.007696544986075304,
+      "net_sharpe": -5.0474597746173515,
+      "gross_sharpe": 0.5248604854604398,
+      "hit_rate_days": 0.375,
+      "benchmark_equal_weight_total_return": 0.05634354643478989
+    },
+    "lgbm_tweets_only": {
+      "days": 64,
+      "net_total_return": -0.03852366101065752,
+      "gross_total_return": 0.02774582984854601,
+      "net_sharpe": -3.2364287632376603,
+      "gross_sharpe": 2.294114776979996,
+      "hit_rate_days": 0.375,
+      "benchmark_equal_weight_total_return": 0.05634354643478989
+    },
+    "lgbm_price_plus_tweets": {
+      "days": 64,
+      "net_total_return": -0.07353032336837495,
+      "gross_total_return": 0.009906993472193149,
+      "net_sharpe": -4.874993426519667,
+      "gross_sharpe": 0.6704533412244006,
+      "hit_rate_days": 0.375,
+      "benchmark_equal_weight_total_return": 0.05634354643478989
+    }
+  },
+  "runtime_sec": 182.5
+}

@@ -1,0 +1,7 @@
+seed: 42
+data_dir: data
+max_cashtags: 4
+text_window: 2
+lookback: 5
+lgbm: {}
+market_level_features: false

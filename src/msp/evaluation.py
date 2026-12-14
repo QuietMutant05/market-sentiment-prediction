@@ -27,7 +27,8 @@ def classification_report(y: np.ndarray, p: np.ndarray, dates: np.ndarray, n_boo
     return out
 
 
-def long_short_backtest(df: pd.DataFrame, prob: np.ndarray, quantile: float = 0.2, cost_bps: float = 10.0) -> dict:
+def long_short_backtest(df: pd.DataFrame, prob: np.ndarray, quantile: float = 0.2, cost_bps: float = 10.0,
+                        return_daily: bool = False) -> dict:
     """Each day: long the top `quantile` of stocks by P(up), short the bottom `quantile`,
     equal weight, held for one day. Costs are charged on actual turnover."""
     d = pd.DataFrame({"date": df["next_date"].to_numpy(), "ticker": df["ticker"].to_numpy(),
@@ -46,7 +47,7 @@ def long_short_backtest(df: pd.DataFrame, prob: np.ndarray, quantile: float = 0.
     r = pd.DataFrame(daily, columns=["date", "net", "gross"]).set_index("date")
     ann = np.sqrt(252)
     bench = d.groupby("date")["ret"].mean()
-    return {
+    out = {
         "days": int(len(r)),
         "net_total_return": float((1 + r["net"]).prod() - 1),
         "gross_total_return": float((1 + r["gross"]).prod() - 1),
@@ -55,3 +56,6 @@ def long_short_backtest(df: pd.DataFrame, prob: np.ndarray, quantile: float = 0.
         "hit_rate_days": float((r["net"] > 0).mean()),
         "benchmark_equal_weight_total_return": float((1 + bench).prod() - 1),
     }
+    if return_daily:
+        out["daily"] = r
+    return out

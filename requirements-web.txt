@@ -1,0 +1,7 @@
+# Only what the web demo needs (used by the Dockerfile / Hugging Face Space)
+numpy>=1.26
+pandas>=2.1
+vaderSentiment>=3.3
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.6

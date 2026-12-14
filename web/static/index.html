@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Sentiment Predictor · Sahil Kulhari</title>
+<meta name="description" content="Can tweets predict tomorrow's stock move? Score any tweet or headline, replay real trading days, and see honest results on 85k real tweets.">
+<link rel="stylesheet" href="/static/macui.css">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a84ff'/%3E%3Cpath d='M6 22l6-7 5 4 9-11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<nav class="menubar">
+  <svg class="glyph" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0a84ff"/><path d="M6 22l6-7 5 4 9-11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span class="app">Market Sentiment</span>
+  <button class="m" data-open="w-about">About</button>
+  <button class="m" data-open="w-how">How it works</button>
+  <button class="m" data-open="w-honest">Why not 90%?</button>
+  <a class="m" href="https://github.com/QuietMutant05/market-sentiment-prediction" target="_blank" rel="noopener">GitHub</a>
+  <div class="right"><span id="clock"></span></div>
+</nav>
+
+<main class="desk-wrap">
+  <header class="hero">
+    <div>
+      <h1>Can tweets predict tomorrow's stock move?</h1>
+      <p>A model trained on <b>84,848 real tweets</b> about <b>87 US stocks</b>, tested on a quarter it never saw. Score your own tweet, replay real trading days, and see what the signal is really worth.</p>
+    </div>
+    <div class="cta">
+      <button class="btn primary" onclick="document.getElementById('scoreText').focus()">Try the live scorer</button>
+      <button class="btn" data-open="w-how">How it works</button>
+    </div>
+  </header>
+
+  <section class="desk">
+    <!-- live scorer -->
+    <article class="w l" id="w-score">
+      <h3><span class="ico" style="background:#0a84ff">✦</span>Live tweet mood</h3>
+      <div class="body">
+        <textarea id="scoreText" class="field" rows="3" placeholder="Paste a tweet or headline. One per line to score several.">$TSLA breakout, loading up on calls before earnings</textarea>
+        <div class="chips" id="examples"></div>
+        <div class="row"><button class="btn primary" id="scoreBtn">Score it</button><span class="faint">Finance-aware sentiment, the same scorer the model uses</span></div>
+        <div id="scoreOut" class="scroll" style="flex:1"></div>
+      </div>
+    </article>
+
+    <!-- results -->
+    <article class="w l" id="w-results">
+      <h3><span class="ico" style="background:#30b158">%</span>Test accuracy, Oct to Dec 2015</h3>
+      <div class="body">
+        <div class="spread"><div><div class="big" id="headAcc">–</div><div class="faint" id="headSub">chosen on validation</div></div>
+          <div style="text-align:right"><div class="mid" id="headMcc">–</div><div class="faint">MCC</div></div></div>
+        <div id="modelBars" class="scroll" style="flex:1"></div>
+        <div class="faint">Line = 50% (a coin flip). Bars show 3,720 held-out stock-days. <a href="#" data-open="w-honest">Read the caveats</a></div>
+      </div>
+    </article>
+
+    <article class="w s">
+      <h3><span class="ico" style="background:#bf5af2">≡</span>The data</h3>
+      <div class="body">
+        <div class="kv" id="dataKv"></div>
+      </div>
+    </article>
+    <article class="w s">
+      <h3><span class="ico" style="background:#ff9f0a">◎</span>When it's most confident</h3>
+      <div class="body" id="confBox"></div>
+    </article>
+    <article class="w s">
+      <h3><span class="ico" style="background:#40c8e0">◐</span>What drives it</h3>
+      <div class="body" id="driveBox" style="align-items:center;flex-direction:row"></div>
+    </article>
+
+    <!-- backtest -->
+    <article class="w l" id="w-bt">
+      <h3><span class="ico" style="background:#ff453a">$</span>Does it make money?</h3>
+      <div class="body">
+        <div class="spread"><div class="seg" id="btSeg"><button class="on" data-k="gross">Before costs</button><button data-k="net">After costs</button></div><span class="faint">Long top 20%, short bottom 20%, daily</span></div>
+        <div class="chart" id="btChart"></div>
+        <div class="legend" id="btLegend"></div>
+        <div class="faint" id="btNote"></div>
+      </div>
+    </article>
+
+    <!-- replay -->
+    <article class="w l" id="w-replay">
+      <h3><span class="ico" style="background:#5e5ce6">↺</span>Replay a real trading day</h3>
+      <div class="body">
+        <div class="row" style="flex-wrap:wrap">
+          <select id="tk" class="field" style="width:auto"></select>
+          <select id="dt" class="field" style="width:auto;flex:1"></select>
+          <button class="btn small" id="rnd">Surprise me</button>
+        </div>
+        <div id="dayOut" class="scroll" style="flex:1"></div>
+      </div>
+    </article>
+
+    <article class="w m">
+      <h3><span class="ico" style="background:#30b158">▤</span>Top signals the model used</h3>
+      <div class="body"><div id="featBars"></div><div class="legend"><span><i style="background:#0a84ff"></i>from tweets</span><span><i style="background:#8e8e93"></i>from prices</span></div></div>
+    </article>
+    <article class="w m">
+      <h3><span class="ico" style="background:#ff9f0a">!</span>What I learned</h3>
+      <div class="body list" style="font-size:13px">
+        <div><b>Tweets add real signal.</b> Tweets alone beat price alone, and adding tweets improved every metric.</div>
+        <div><b>But it's small.</b> 52.8% is close to a coin flip, and the 95% range still includes 50%.</div>
+        <div><b>Costs win.</b> The strategy earns before trading costs and loses after them.</div>
+        <div><b>I kept my mistake.</b> A first run looked great on validation and fell to 47.2% on test. <a href="#" data-open="w-honest">Why</a></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="section">
+    <h2>Why I built it, and who it's for</h2>
+    <div class="cards">
+      <div class="card"><h4>Why</h4><p>Social media "stock prediction" demos often claim 80 to 90% accuracy. Those numbers usually come from leaking tomorrow's information into today. I wanted to measure the real signal with no look-ahead, honest error bars and trading costs.</p></div>
+      <div class="card"><h4>Who it helps</h4><p>Retail investors can see the crowd's mood on a stock in one glance. Quant and research teams get a template for testing any alternative-data signal (tweets, news, Reddit) the right way before risking money on it.</p></div>
+      <div class="card"><h4>Impact</h4><p>It shows that a daily tweet signal is real but too weak to beat trading costs on its own. That saves money: the signal is worth combining or trading slowly, not trading daily. The same harness plugs into live news or Reddit feeds.</p></div>
+    </div>
+  </section>
+  <footer class="foot">Built by Sahil Kulhari · Data: StockNet dataset (Xu &amp; Cohen, ACL 2018, MIT license) · Not investment advice</footer>
+</main>
+
+<div class="veil" id="w-how"><div class="win"><div class="tb"><div class="dots"><i></i><i></i><i></i></div><div class="t">How it works</div></div><div class="wb">
+  <h2>From tweets to a next-day call</h2>
+  <ol class="steps">
+    <li><div><b>Clean the tweets.</b> Remove links, @mentions and cashtags, and drop spam (tweets stuffed with more than 4 cashtags) and same-day duplicates. 119,844 tweets become 84,848.</div></li>
+    <li><div><b>Score the mood.</b> VADER sentiment, extended with trader words like <i>bullish, calls, puts, downgrade, breakout</i>. Plain VADER calls "buying calls, very bullish" neutral.</div></li>
+    <li><div><b>No peeking at the future.</b> Each tweet counts only for the first trading day whose close comes after it was posted.</div></li>
+    <li><div><b>Build daily signals.</b> Tweet volume, attention spikes, average and follower-weighted mood, bullish minus bearish share, plus 5-day versions and a text model's score. Price features add returns, momentum, volatility and RSI.</div></li>
+    <li><div><b>Train and pick on validation only.</b> LightGBM and a GRU, trained on Jan 2014 to Jul 2015, chosen on Aug to Sep 2015, tested once on Oct to Dec 2015. This is the exact split from the StockNet paper.</div></li>
+    <li><div><b>Test like a trader.</b> Confidence intervals resample whole days, and the backtest charges 10 basis points per trade.</div></li>
+  </ol>
+</div></div></div>
+
+<div class="veil" id="w-honest"><div class="win"><div class="tb"><div class="dots"><i></i><i></i><i></i></div><div class="t">Why not 90%?</div></div><div class="wb">
+  <h2>Honest numbers beat impressive ones</h2>
+  <p>Next-day stock moves are close to random, which is why published deep models on this same dataset reach about 58%. A demo showing 90% has almost always leaked the future into its features.</p>
+  <h4>Confidence intervals</h4>
+  <p>On the same day, many stocks move together. Treating 3,720 rows as independent makes any small edge look certain. Resampling whole days gives an honest range, and that range still includes 50%.</p>
+  <h4>The mistake I kept on record</h4>
+  <p>My first run also used market-wide features, which are identical for every stock on a day. The model learned to time the whole market from about 40 validation days. It looked great on validation (AUC 0.599) and fell to 47.2% on test. Removing those features fixed it, and the first run is saved in the repo.</p>
+  <h4>The best test score isn't the headline</h4>
+  <p>The GRU scored 54.3% on test, but validation picked LightGBM. Quoting the GRU would mean choosing a model by its test score, so it is listed and not claimed.</p>
+</div></div></div>
+
+<div class="veil" id="w-about"><div class="win"><div class="tb"><div class="dots"><i></i><i></i><i></i></div><div class="t">About this project</div></div><div class="wb">
+  <h2>Market Sentiment Predictor</h2>
+  <p>Built by Sahil Kulhari, B.Tech CSE (AI and ML), Manipal University Jaipur.</p>
+  <p><b>Stack:</b> Python, pandas, VADER, scikit-learn, LightGBM, PyTorch (GRU), FastAPI. Tests run on every push with GitHub Actions.</p>
+  <p><b>Data:</b> the public StockNet dataset of real tweets and prices for 88 US stocks, 2014 to 2015.</p>
+  <p><a href="https://github.com/QuietMutant05/market-sentiment-prediction" target="_blank" rel="noopener">Code on GitHub</a></p>
+</div></div></div>
+
+<script src="/static/macui.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

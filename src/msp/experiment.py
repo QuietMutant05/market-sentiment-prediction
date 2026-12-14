@@ -29,7 +29,7 @@ log = logging.getLogger(__name__)
 SPLITS = {"train": ("2014-01-01", "2015-08-01"), "val": ("2015-08-01", "2015-10-01"), "test": ("2015-10-01", "2016-01-01")}
 
 
-def build_dataset(cfg: dict) -> pd.DataFrame:
+def build_dataset(cfg: dict, return_tweets: bool = False):
     root = ensure_dataset(cfg["data_dir"])
     px = load_prices(root)
     tw = load_tweets(root, Path(cfg["data_dir"]) / "tweets.parquet")
@@ -46,7 +46,7 @@ def build_dataset(cfg: dict) -> pd.DataFrame:
     for name, (a, b) in SPLITS.items():
         df.loc[(df["next_date"] >= a) & (df["next_date"] < b), "split"] = name
     df.attrs["n_tweets_raw"], df.attrs["n_tweets_clean"] = n_raw, len(tw)
-    return df
+    return (df, tw) if return_tweets else df
 
 
 def _lgbm(cfg, seed):
@@ -61,7 +61,7 @@ def run(cfg: dict, out_dir: str | Path) -> dict:
     seed = cfg["seed"]
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    df = build_dataset(cfg)
+    df, tw = build_dataset(cfg, return_tweets=True)
     df["text_prob"] = text_scores(df, (df["split"] == "train").to_numpy(), seed=seed)
     lab = df["label"] >= 0
     tr, va, te = (lab & (df["split"] == s) for s in ("train", "val", "test"))
@@ -131,5 +131,8 @@ def run(cfg: dict, out_dir: str | Path) -> dict:
         "runtime_sec": round(time.time() - t0, 1),
     }
     (out / "metrics.json").write_text(json.dumps(summary, indent=2))
+    if cfg.get("export_demo", True):
+        from .demo_export import export
+        export(df, tw, preds, all_te, "lgbm_price_plus_tweets", out / "demo")
     pd.DataFrame(importances).to_csv(out / "feature_importance.csv")
     return summary

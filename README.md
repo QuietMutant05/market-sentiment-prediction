@@ -77,11 +77,25 @@ Each day: buy the top 20% of stocks by predicted probability, short the bottom 2
 
 The tweet signal earns money before costs, but rebalancing every day costs more than it makes. This is the expected result for a daily sentiment signal on large, liquid stocks, and the reason real funds trade such signals slowly or combine many of them.
 
+## Try it in the browser
+
+A macOS-style dashboard (`web/`) lets anyone explore the project with no setup:
+
+- **Live tweet mood:** paste any tweet or headline and see its finance-aware sentiment, with the words that moved the score highlighted.
+- **Replay a real trading day:** pick a stock and a day from the test quarter to see that day's tweets, the model's call and what actually happened next.
+- **Test accuracy, backtest and top signals:** the numbers in this README, drawn as interactive widgets.
+
+```bash
+make web       # http://localhost:7860
+```
+
+The same app runs as a free Hugging Face Docker Space: the `Dockerfile` installs only `requirements-web.txt` and serves on port 7860. Everything it shows comes from `results/`, written by `make train`.
+
 ## How to run
 
 ```bash
 make install   # Python 3.10+, CPU is enough
-make test      # 8 unit tests: no look-ahead in tweet timing, labels, sentiment, metrics, API
+make test      # 11 tests: no look-ahead in tweet timing, labels, sentiment, metrics, API, web demo
 make train     # clones the StockNet dataset (~650 MB) into data/, runs everything (~3 min)
 make serve     # sentiment API on http://localhost:8002
 curl -X POST localhost:8002/sentiment -H 'content-type: application/json' \
@@ -102,6 +116,10 @@ Set `market_level_features: true` in `configs/default.yaml` to reproduce the ove
 | `src/msp/evaluation.py` | Accuracy, MCC, AUC, day-block bootstrap intervals, long/short backtest with costs |
 | `src/msp/experiment.py` | The full experiment end to end |
 | `src/msp/api.py` | FastAPI sentiment scoring service |
+| `src/msp/demo_export.py` | Writes the test-quarter predictions, sample tweets and daily backtest the web demo reads |
+| `web/` | The web demo: FastAPI backend and a macOS-style widget dashboard |
+| `results/demo/` | Data files for the web demo |
+| `Dockerfile` | Runs the web demo on port 7860 (Hugging Face Spaces ready) |
 | `configs/default.yaml` | All settings |
 | `results/metrics.json` | Every number in this README |
 | `results/feature_importance.csv` | Which features each LightGBM model used |
